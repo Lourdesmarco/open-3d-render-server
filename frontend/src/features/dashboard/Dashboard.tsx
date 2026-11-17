@@ -2,22 +2,21 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getDashboardSummary, type DashboardSummary } from './Dashboard.api';
-import { downloadRenderJob } from '../jobs/Jobs.api';
+import { deleteJobRequest } from '../jobs/Jobs.api';
 //import type { CSSProperties } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   Box,
-  CheckCircle2, 
+  CheckCircle2,
   Clock3,
   Cpu,
-  Download,
   // Layers3,
   Plus,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 import './Dashboard.css';
+import JobsTable from '../../components/JobsTable';
 
 // const projects = [
 //   {
@@ -73,6 +72,16 @@ export default function Dashboard() {
   if (error || !summary) return <div className="dashboard-error">{error}</div>;
 
   const { stats, recent_jobs } = summary;
+
+  const handleDeleteJob = async (jobId: string) => {
+    try {
+      await deleteJobRequest(jobId);
+      const data = await getDashboardSummary();
+      setSummary(data);
+    } catch {
+      alert('No se pudo eliminar el trabajo de renderizado');
+    }
+  };
 
   return (
     <div className="dashboard">
@@ -244,43 +253,7 @@ export default function Dashboard() {
         {recent_jobs.length === 0 ? (
           <p className="empty-message">Aún no hay trabajos de render creados.</p>
         ) : (
-          <div className="jobs-table">
-            <div className="jobs-table-header">
-              <span>ARCHIVO</span>
-              <span>ESTADO</span>
-              <span>FECHA</span>
-              <span>ACCIONES</span>
-            </div>
-
-            {recent_jobs.map((job) => (
-              <div className="job-row" key={job.id}>
-                <span className="job-name">{job.filename}</span>
-                <span className={`job-status ${job.status}`}>
-                  {job.status === 'processing' && <RefreshCw size={14} className="spin" />}
-                  {job.status === 'queued' && <Clock3 size={14} />}
-                  {job.status === 'completed' && <CheckCircle2 size={14} />}
-                  {job.status === 'failed' && <AlertCircle size={14} />}
-                  {job.status}
-                </span>
-                <span className="job-date">
-                  {new Date(job.created_at).toLocaleString()}
-                </span>
-                <span className="job-actions">
-                  {job.result_available ? (
-                    <button
-                      type="button"
-                      className="btn-action"
-                      onClick={() => void downloadRenderJob(job.id, job.filename)}
-                    >
-                      <Download size={16} /> Descargar
-                    </button>
-                  ) : (
-                    <span className="no-action">-</span>
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
+          <JobsTable jobs={recent_jobs} onDelete={handleDeleteJob} />
         )}
         
       </section>
