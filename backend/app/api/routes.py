@@ -180,6 +180,14 @@ def delete_job_route(job_id: str, user=Depends(get_current_user)):
         except Exception as exc:
             logger.warning(f"No se pudo eliminar el archivo {file_path}: {exc}")
 
+    if job.get("project_path"):
+        upload_dir = Path(job["project_path"]).parent
+        try:
+            if upload_dir.is_dir():
+                upload_dir.rmdir()
+        except Exception as exc:
+            logger.warning(f"No se pudo eliminar la carpeta {upload_dir}: {exc}")
+
     return {"message": "Trabajo eliminado correctamente"}
 
 
