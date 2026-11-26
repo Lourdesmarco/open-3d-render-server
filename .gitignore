@@ -15,6 +15,7 @@ Thumbs.db
 storage/uploads/*
 storage/renders/*
 storage/logs/*
+storage/jobs.db
 
 !storage/uploads/.gitkeep
 !storage/renders/.gitkeep
