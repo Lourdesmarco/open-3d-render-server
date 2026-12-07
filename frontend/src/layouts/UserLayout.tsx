@@ -1,5 +1,5 @@
 
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar';

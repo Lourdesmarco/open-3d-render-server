@@ -105,7 +105,7 @@
 .jobs-table-header,
 .jobs-table .job-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr 1fr;
+  grid-template-columns: 2fr 0.9fr 1fr 1.6fr 1.5fr 1fr;
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
@@ -160,6 +160,60 @@
 .jobs-table .job-date {
   color: #858D82;
   font-size: 11px;
+}
+
+/* PROGRESO */
+
+.jobs-table .job-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jobs-table .progress-track {
+  position: relative;
+  flex: 1;
+  min-width: 40px;
+  height: 4px;
+  overflow: hidden;
+  background: #353B34;
+}
+
+.jobs-table .progress-value {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #36E452;
+  transition: width 0.4s ease;
+}
+
+.jobs-table .progress-value.queued {
+  background: #D8A85B;
+}
+
+.jobs-table .progress-value.failed {
+  background: #FF6868;
+}
+
+.jobs-table .job-progress > .progress-label {
+  min-width: 34px;
+  color: #929B90;
+  font-size: 10px;
+  text-align: right;
+}
+
+.jobs-table .progress-track.is-indeterminate .progress-value {
+  width: 40%;
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    margin-left: -40%;
+  }
+  100% {
+    margin-left: 100%;
+  }
 }
 
 .jobs-table .job-actions {
@@ -288,6 +342,10 @@
   }
 
   .jobs-table .job-name {
+    grid-column: 1 / -1;
+  }
+
+  .jobs-table .job-progress {
     grid-column: 1 / -1;
   }
 

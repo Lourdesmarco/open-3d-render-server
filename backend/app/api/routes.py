@@ -46,7 +46,8 @@ def public_job(job):
         created_at=job["created_at"],
         result_available=bool(job["result_path"]),
         error=job["error"],
-        render_type=job.get("render_type", "2d")
+        render_type=job.get("render_type", "2d"),
+        progress=job.get("progress")
     )
 
 

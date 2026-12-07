@@ -64,6 +64,9 @@ scene = bpy.context.scene
 if scene.camera is None:
     raise RuntimeError("La escena no tiene una cámara activa")
 
+# Informa al worker del rango de fotogramas para calcular el progreso real.
+print("O3DR_FRAME_RANGE", scene.frame_start, scene.frame_end, flush=True)
+
 # Configurar motor Cycles / GPU si aplica
 if scene.render.engine == "CYCLES":
     try:

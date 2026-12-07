@@ -9,6 +9,10 @@ from pathlib import Path
 
 from app.core.config import settings
 from app.services import job_manager
+from app.services.render_engines.progress import (
+    ProgressLogTail,
+    RenderProgressParser,
+)
 from app.services.render_engines.render_engine import render_project
 
 
@@ -54,13 +58,27 @@ def process_job(job):
                 "No se encuentra el archivo del proyecto"
             )
 
-        render_project(
-            project_path=project_path,
-            output_path=output_path,
+        progress_tail = ProgressLogTail(
             log_path=log_path,
-            timeout=settings.RENDER_TIMEOUT_SECONDS,
-            render_type=render_type
+            parser=RenderProgressParser(
+                expect_frames=render_type == "video"
+            ),
+            on_progress=lambda percent: job_manager.update_progress(
+                job_id, percent
+            )
         )
+        progress_tail.start()
+
+        try:
+            render_project(
+                project_path=project_path,
+                output_path=output_path,
+                log_path=log_path,
+                timeout=settings.RENDER_TIMEOUT_SECONDS,
+                render_type=render_type
+            )
+        finally:
+            progress_tail.stop()
 
         job_manager.finish_job(
             job_id,

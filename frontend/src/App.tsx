@@ -17,7 +17,7 @@ import Dashboard from './features/dashboard/Dashboard';
 import Jobs from './features/jobs/Jobs';
 import AdminUsers from './features/admin/AdminUsers';
 import AdminRoute from './auth/AdminRoute';
-import { useAuth } from './auth/AuthContext';
+import { useAuth } from './auth/auth-context';
 import ProtectedRoute from './auth/ProtectedRoute';
 import { AuthProvider } from './auth/AuthContext';
 import { useNavigate } from 'react-router-dom';

@@ -40,7 +40,8 @@ def initialize_database():
                 result_path TEXT,
                 error TEXT,
                 worker_id TEXT,
-                render_type TEXT DEFAULT '2d'
+                render_type TEXT DEFAULT '2d',
+                progress INTEGER DEFAULT 0
             )
         """)
         columns = {
@@ -54,6 +55,14 @@ def initialize_database():
         if "owner_id" not in columns:
             db.execute(
                 "ALTER TABLE jobs ADD COLUMN owner_id TEXT"
+            )
+        if "progress" not in columns:
+            db.execute(
+                "ALTER TABLE jobs ADD COLUMN progress INTEGER DEFAULT 0"
+            )
+            # Los trabajos ya finalizados deben mostrarse al 100%.
+            db.execute(
+                "UPDATE jobs SET progress = 100 WHERE status = 'completed'"
             )
         # Migración automática si la tabla ya existía de antes sin esta columna
         try:
@@ -106,9 +115,10 @@ def create_job(
                 project_path,
                 owner_id,
                 render_type,
-                result_path
+                result_path,
+                progress
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             job_id,
             filename,
@@ -117,7 +127,8 @@ def create_job(
             str(project_path),
             owner_id,
             render_type,
-            expected_result_path
+            expected_result_path,
+            0
         ))
 
     return get_job(job_id)
@@ -157,7 +168,8 @@ def update_job(job_id: str, **fields):
         "status",
         "result_path",
         "error",
-        "worker_id"
+        "worker_id",
+        "progress"
     }
 
     if not fields or not set(fields).issubset(allowed):
@@ -173,6 +185,26 @@ def update_job(job_id: str, **fields):
         cursor = db.execute(
             f"UPDATE jobs SET {assignments} WHERE id = ?",
             values
+        )
+
+    return cursor.rowcount > 0
+
+
+def update_progress(job_id: str, progress: int | None):
+    """Actualiza el porcentaje de un trabajo.
+
+    ``None`` deja el progreso como indeterminado (barra animada).
+    """
+    if progress is not None:
+        if not isinstance(progress, int) or not 0 <= progress <= 100:
+            raise ValueError("Progreso no válido")
+        if progress < 100:
+            progress = max(1, progress)
+
+    with get_connection() as db:
+        cursor = db.execute(
+            "UPDATE jobs SET progress = ? WHERE id = ?",
+            (progress, job_id)
         )
 
     return cursor.rowcount > 0
@@ -198,7 +230,8 @@ def claim_next_job(worker_id: str):
         db.execute("""
             UPDATE jobs
             SET status = 'processing',
-                worker_id = ?
+                worker_id = ?,
+                progress = NULL
             WHERE id = ?
               AND status = 'queued'
         """, (worker_id, job_id))
@@ -227,7 +260,8 @@ def finish_job(job_id: str, result_path: Path):
         job_id,
         status="completed",
         result_path=str(result_path),
-        error=None
+        error=None,
+        progress=100
     )
 
 

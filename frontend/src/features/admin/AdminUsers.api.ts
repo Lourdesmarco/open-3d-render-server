@@ -1,17 +1,19 @@
 import { apiRequest } from '../../api/api';
 
+export type UserRole = 'student' | 'admin';
+
 export interface UserItem {
   id: string;
   username: string;
   email?: string;
-  role: 'admin' | 'user';
+  role: UserRole;
   created_at: string;
 }
 
 export interface CreateUserPayload {
   username: string;
   password: string;
-  role: 'student' | 'admin';
+  role: UserRole;
 }
 
 
@@ -19,7 +21,7 @@ export async function fetchUsersRequest(): Promise<UserItem[]> {
   return apiRequest<UserItem[]>('/users');
 }
 
-export async function updateUserRoleRequest(userId: string, role: 'admin' | 'user'): Promise<void> {
+export async function updateUserRoleRequest(userId: string, role: UserRole): Promise<void> {
   return apiRequest(`/users/${userId}/role`, {
     method: 'PATCH',
     body: JSON.stringify({ role }),

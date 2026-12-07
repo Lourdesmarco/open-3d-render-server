@@ -19,19 +19,33 @@ export default function Jobs() {
     }
   }, []);
 
-  // Polling automático cada 3 segundos si hay trabajos pendientes o en proceso
+  const hasActiveJobs = jobs.some(
+    (job) => job.status === 'queued' || job.status === 'processing'
+  );
+
   useEffect(() => {
-    fetchJobs();
+    async function loadInitialJobs() {
+      try {
+        const data = await getJobsRequest();
+        setJobs(data);
+      } catch (err) {
+        console.error('Error al obtener renders:', err);
+      }
+    }
+
+    void loadInitialJobs();
+  }, []);
+
+  // Polling automático cada 2 segundos mientras haya trabajos activos
+  useEffect(() => {
+    if (!hasActiveJobs) return;
 
     const interval = setInterval(() => {
-      const hasActive = jobs.some(j => j.status === 'queued' || j.status === 'processing');
-      if (hasActive) {
-        fetchJobs();
-      }
-    }, 3000);
+      void fetchJobs();
+    }, 2000);
 
     return () => clearInterval(interval);
-  }, [fetchJobs, jobs]);
+  }, [hasActiveJobs, fetchJobs]);
 
 
   const handleDeleteJob = async (jobId: string) => {
@@ -75,7 +89,15 @@ export default function Jobs() {
 
       <section className="jobs-list-section">
         <h2>Historial de Renders</h2>
-        <JobsTable jobs={jobs} onDelete={handleDeleteJob} />
+
+        {jobs.length === 0 ? (
+          <p className="empty-message">Aún no hay trabajos de render creados.</p>
+        ) : (
+          <JobsTable jobs={jobs} onDelete={handleDeleteJob} />
+        )}
+
+
+        
       </section>
     </div>
   );

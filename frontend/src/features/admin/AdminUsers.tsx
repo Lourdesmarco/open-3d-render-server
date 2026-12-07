@@ -37,7 +37,18 @@ export default function AdminUsers() {
   };
 
   useEffect(() => {
-    void loadUsers();
+    async function loadInitialUsers() {
+      try {
+        const data = await fetchUsersRequest();
+        setUsers(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error al cargar usuarios');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    void loadInitialUsers();
   }, []);
 
   const handleRoleToggle = async (userId: string, currentRole: 'admin' | 'student') => {

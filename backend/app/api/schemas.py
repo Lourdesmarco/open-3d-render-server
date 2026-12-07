@@ -13,6 +13,7 @@ class JobResponse(BaseModel):
     result_available: bool = False
     error: Optional[str] = None
     render_type: str = "2d"
+    progress: Optional[int] = None
 
 class LoginRequest(BaseModel):
     username: str
