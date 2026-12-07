@@ -41,7 +41,8 @@ def initialize_database():
                 error TEXT,
                 worker_id TEXT,
                 render_type TEXT DEFAULT '2d',
-                progress INTEGER DEFAULT 0
+                progress INTEGER DEFAULT 0,
+                completed_at TEXT
             )
         """)
         columns = {
@@ -63,6 +64,16 @@ def initialize_database():
             # Los trabajos ya finalizados deben mostrarse al 100%.
             db.execute(
                 "UPDATE jobs SET progress = 100 WHERE status = 'completed'"
+            )
+
+        if "completed_at" not in columns:
+            db.execute(
+                "ALTER TABLE jobs ADD COLUMN completed_at TEXT"
+            )
+            # Para los trabajos antiguos usamos created_at como referencia.
+            db.execute(
+                "UPDATE jobs SET completed_at = created_at "
+                "WHERE status = 'completed' AND completed_at IS NULL"
             )
         # Migración automática si la tabla ya existía de antes sin esta columna
         try:
@@ -169,7 +180,8 @@ def update_job(job_id: str, **fields):
         "result_path",
         "error",
         "worker_id",
-        "progress"
+        "progress",
+        "completed_at",
     }
 
     if not fields or not set(fields).issubset(allowed):
@@ -261,7 +273,8 @@ def finish_job(job_id: str, result_path: Path):
         status="completed",
         result_path=str(result_path),
         error=None,
-        progress=100
+        progress=100,
+        completed_at=datetime.now(timezone.utc).isoformat(),
     )
 
 

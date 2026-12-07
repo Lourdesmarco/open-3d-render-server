@@ -11,7 +11,7 @@ from app.services.user_manager import (
     get_user_by_username,
     verify_password,
 )
-from app.services import job_manager, storage
+from app.services import job_manager, storage, cleanup
 from app.api.schemas import JobResponse, LoginRequest, UserResponse
 
 
@@ -161,33 +161,7 @@ def delete_job_route(job_id: str, user=Depends(get_current_user)):
    
     job = get_authorized_job(job_id, user)
 
-    job_manager.delete_job(job_id)
-
-    files_to_remove = []
-
-    if job.get("project_path"):
-        files_to_remove.append(Path(job["project_path"]))
-    
-    if job.get("result_path"):
-        files_to_remove.append(Path(job["result_path"]))
-    
-    log_path = settings.STORAGE_PATH / "logs" / f"{job_id}.log"
-    files_to_remove.append(log_path)
-
-    for file_path in files_to_remove:
-        try:
-            if file_path and file_path.is_file():
-                file_path.unlink()
-        except Exception as exc:
-            logger.warning(f"No se pudo eliminar el archivo {file_path}: {exc}")
-
-    if job.get("project_path"):
-        upload_dir = Path(job["project_path"]).parent
-        try:
-            if upload_dir.is_dir():
-                upload_dir.rmdir()
-        except Exception as exc:
-            logger.warning(f"No se pudo eliminar la carpeta {upload_dir}: {exc}")
+    cleanup.purge_job(job)
 
     return {"message": "Trabajo eliminado correctamente"}
 

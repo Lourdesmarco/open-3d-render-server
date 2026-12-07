@@ -41,6 +41,12 @@ class Settings:
         os.getenv("RENDER_TIMEOUT_SECONDS", "3600")
     )
 
+    # Días que se conservan los trabajos terminados (completados/fallidos)
+    # antes de que la limpieza automática borre sus ficheros.
+    RETENTION_DAYS = int(
+        os.getenv("RETENTION_DAYS", "15")
+    )
+
     DATABASE_PATH = STORAGE_PATH / "jobs.db"
     
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
