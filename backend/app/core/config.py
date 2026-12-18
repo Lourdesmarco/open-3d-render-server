@@ -36,6 +36,17 @@ class Settings:
     C4D_EXECUTABLE: str = os.getenv("C4D_EXECUTABLE", "")
     MAYA_EXECUTABLE: str = os.getenv("MAYA_EXECUTABLE", "")
     AFTER_EFFECTS_EXECUTABLE: str = os.getenv("AFTER_EFFECTS_EXECUTABLE", "")
+    FFMPEG_EXECUTABLE: str = os.getenv("FFMPEG_EXECUTABLE", "")
+
+    # auto|on|off. auto = activa persistent_data en vídeo+Cycles.
+    BLENDER_PERSISTENT_DATA = os.getenv(
+        "BLENDER_PERSISTENT_DATA", "auto"
+    ).strip().lower()
+
+    # direct|sequence_mux|auto. auto = secuencia+mux si hay ffmpeg, si no direct.
+    BLENDER_VIDEO_OUTPUT_MODE = os.getenv(
+        "BLENDER_VIDEO_OUTPUT_MODE", "auto"
+    ).strip().lower()
     
     # 0 o negativo = sin límite de tiempo
     RENDER_TIMEOUT_SECONDS = int(

@@ -40,6 +40,10 @@ Built with a **Factory / Adapter Pattern** architecture in the backend and a mod
 
 * **Python:** `3.10` or higher
 * **Node.js:** `18.0` or higher (for frontend development and build)
+* **FFmpeg (recommended for Blender video renders):** Used to assemble rendered frames into an MP4 (`BLENDER_VIDEO_OUTPUT_MODE=auto|sequence_mux`). If FFmpeg is not available, the server falls back to Blender's direct video encoding.
+  * macOS: `brew install ffmpeg`
+  * Ubuntu/Debian: `sudo apt install ffmpeg`
+  * Windows: `winget install Gyan.FFmpeg` (or download from [ffmpeg.org](https://ffmpeg.org/download.html))
 * **Render Engines (At least one):**
   * Blender installed locally or on worker node hosts.
   * Cinema 4D, Autodesk Maya, or After Effects (optional based on pipeline needs).
@@ -60,6 +64,7 @@ BLENDER_EXECUTABLE=""
 C4D_EXECUTABLE=""
 MAYA_EXECUTABLE=""
 AFTER_EFFECTS_EXECUTABLE=""
+FFMPEG_EXECUTABLE=""
 ```
 
 > 🔑 **Security Tip:** Generate a cryptographic key for `JWT_SECRET_KEY` using Python:

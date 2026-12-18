@@ -8,6 +8,8 @@ from typing import Callable, Optional
 _FRAME_RANGE_RE = re.compile(r"O3DR_FRAME_RANGE\s+(-?\d+)\s+(-?\d+)")
 _FRAME_RE = re.compile(r"\bFra:(\d+)")
 _VIDEO_APPEND_RE = re.compile(r"Video append frame\s+(\d+)")
+# Modo secuencia: Blender imprime "Saved: '.../frame_0001.png'"
+_SAVED_FRAME_RE = re.compile(r"Saved:.*?(\d+)\.(?:png|exr|jpe?g|tif?f)\b", re.IGNORECASE)
 _SAMPLE_RE = re.compile(r"\bSample\s+(\d+)\s*/\s*(\d+)")
 _AE_PROGRESS_RE = re.compile(r"PROGRESS:.*?\((\d+)\s*/\s*(\d+)\)")
 
@@ -46,6 +48,14 @@ class RenderProgressParser:
                 match = _VIDEO_APPEND_RE.search(line)
                 if match:
                     current = int(match.group(1)) + 1
+                    return self._emit(self._percent(current, total_frames))
+
+                # Modo secuencia+mux: "Saved: '.../frame_0001.png'". El número del
+                # fichero es el frame real de la escena (respeta frame_start).
+                match = _SAVED_FRAME_RE.search(line)
+                if match:
+                    frame = int(match.group(1))
+                    current = frame - self.frame_start + 1
                     return self._emit(self._percent(current, total_frames))
 
         if not self.expect_frames:
