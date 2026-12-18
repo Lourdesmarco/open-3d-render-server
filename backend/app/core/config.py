@@ -37,6 +37,7 @@ class Settings:
     MAYA_EXECUTABLE: str = os.getenv("MAYA_EXECUTABLE", "")
     AFTER_EFFECTS_EXECUTABLE: str = os.getenv("AFTER_EFFECTS_EXECUTABLE", "")
     
+    # 0 o negativo = sin límite de tiempo
     RENDER_TIMEOUT_SECONDS = int(
         os.getenv("RENDER_TIMEOUT_SECONDS", "3600")
     )

@@ -69,12 +69,18 @@ def process_job(job):
         )
         progress_tail.start()
 
+        timeout = (
+            settings.RENDER_TIMEOUT_SECONDS
+            if settings.RENDER_TIMEOUT_SECONDS > 0
+            else None
+        )
+
         try:
             render_project(
                 project_path=project_path,
                 output_path=output_path,
                 log_path=log_path,
-                timeout=settings.RENDER_TIMEOUT_SECONDS,
+                timeout=timeout,
                 render_type=render_type
             )
         finally:

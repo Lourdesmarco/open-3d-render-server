@@ -35,7 +35,7 @@ def render_project(
     project_path: Path,
     output_path: Path,
     log_path: Path,
-    timeout: int,
+    timeout: int | None,
     render_type: str = "2d"
 ) -> Path:
     """Delegación transparente al motor especializado."""
